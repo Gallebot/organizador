@@ -36,7 +36,8 @@ struct AssistantView: View {
                             }.padding(16).frame(maxWidth: .infinity, alignment: .leading)
                                 .background(Color(.secondarySystemGroupedBackground)).clipShape(RoundedRectangle(cornerRadius: 18))
                         }
-                        ForEach(state.pendingAssistant) { change in
+                        // La respuesta reutiliza el UUID del cambio; con el mismo id en este LazyVStack la fila pendiente no se redibuja.
+                        ForEach(state.pendingAssistant, id: \.pendingRowID) { change in
                             VStack(alignment: .leading, spacing: 8) {
                                 Text(change.title).textSelection(.enabled)
                                 HStack { PendingMark(); Text("Pendiente de sincronizar").font(.caption).foregroundStyle(.secondary) }
@@ -193,4 +194,8 @@ private struct AssistantDraftControls: View {
             if let error { Text(error).font(.callout).foregroundStyle(.orange) }
         }
     }
+}
+
+private extension PendingChange {
+    var pendingRowID: String { "pending-\(id.uuidString)" }
 }
