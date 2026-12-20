@@ -1,0 +1,14 @@
+services:
+  - type: web
+    runtime: docker
+    plan: free
+    name: organizador-demo
+    dockerfilePath: ./deploy/demo/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /login
+    autoDeploy: true
+    envVars:
+      - key: DEMO_MODE
+        value: "1"
+      - key: ORGANIZADOR_COOKIE_SECURE
+        value: "1"

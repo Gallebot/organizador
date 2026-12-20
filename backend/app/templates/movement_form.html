@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% set label = {'gasto': 'gasto', 'pago': 'pago', 'ajuste': 'ajuste'}[kind] %}
+{% block title %}{{ 'Editar' if mov and mov.id else 'Nuevo' }} {{ label }}{% endblock %}
+{% block body %}
+<h1>{{ 'Editar' if mov and mov.id else 'Nuevo' }} {{ label }}</h1>
+{% set m = mov or {} %}
+<form method="post" class="card form">
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  <input type="hidden" name="next" value="{{ next }}">
+  <div class="cols">
+    <label>Tarjeta <select name="card_id" required><option value="">Seleccione…</option>
+      {% for c in cards %}<option value="{{ c.id }}" {{ 'selected' if m.card_id == c.id }}>{{ c.alias }}{{ ' (archivada)' if not c.active }}</option>{% endfor %}</select></label>
+    <label>{{ 'Comercio / descripción' if kind == 'gasto' else 'Descripción' }} <input name="description" value="{{ m.description or '' }}" required maxlength="120"></label>
+    <label>Importe, MXN{% if kind == 'ajuste' %} (positivo suma al saldo, negativo lo reduce){% endif %}
+      <input name="amount" inputmode="decimal" value="{{ m.amount if m.amount is defined else (plain(m.amount_c) if m.amount_c is not none else '') }}" required></label>
+    <label>Fecha <input type="date" name="date" value="{{ m.date or today.isoformat() }}" required></label>
+    {% if kind != 'ajuste' %}
+    <label>Estado <select name="status">{% for s in statuses %}<option {{ 'selected' if (m.status or ('confirmado' if kind == 'gasto' else 'programado')) == s }}>{{ s }}</option>{% endfor %}</select></label>
+    {% endif %}
+    {% if kind == 'gasto' %}<label>Categoría (opcional) <input name="category" value="{{ m.category or '' }}" maxlength="60"></label>{% endif %}
+    {% if kind == 'pago' %}
+    <label>Tipo de pago <select name="payment_type">{% for k, v in payment_types.items() %}<option value="{{ k }}" {{ 'selected' if m.payment_type == k }}>{{ v }}</option>{% endfor %}</select></label>
+    <label>Referencia (opcional) <input name="reference" value="{{ m.reference or '' }}" maxlength="80"></label>
+    {% endif %}
+    <label>Ciclo: fecha de corte (opcional, sólo si el emisor lo asigna distinto) <input type="date" name="cycle_override" value="{{ m.cycle_override or '' }}"></label>
+  </div>
+  <label>Notas <textarea name="notes" rows="2" maxlength="500">{{ m.notes or '' }}</textarea></label>
+  {% if kind == 'pago' %}<p class="muted">Un pago <em>programado</em> no reduce el saldo; al marcarlo <em>realizado</em> sí.</p>{% endif %}
+  <div class="actions"><button class="btn primary">Guardar</button>
+    <a class="btn" href="{{ next or url_for('money.payments' if kind == 'pago' else 'money.expenses') }}">Cancelar</a></div>
+</form>
+{% endblock %}

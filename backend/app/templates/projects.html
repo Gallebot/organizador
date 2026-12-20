@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Proyectos{% endblock %}
+{% block body %}
+<div class="head"><h1>Proyectos</h1><a class="btn primary" href="#nuevo">Nuevo proyecto</a></div>
+<p class="muted">Agrupa los gastos de un viaje, una fiesta o cualquier plan. El presupuesto se aplica a tu parte del reparto.</p>
+<div class="card"><div class="scroll"><table>
+  <thead><tr><th>Proyecto</th><th>Fechas</th><th>Estado</th><th class="r">Total</th><th class="r">Tu parte</th><th>Presupuesto</th></tr></thead>
+  <tbody>{% for p in rows %}<tr>
+    <td><a href="{{ url_for('projects.detail', pid=p.id) }}">{{ p.name }}</a><br><small class="muted">{{ p.n_items }} gastos</small></td>
+    <td>{{ p.start_date or 'Sin inicio' }} · {{ p.end_date or 'Sin fecha final' }}</td>
+    <td><span class="tag">{{ p.status|capitalize }}</span></td><td class="r num">{{ fmt(p.summary.total_c) }}</td><td class="r num">{{ fmt(p.summary.my_share_c) }}</td>
+    <td>{% if p.budget_c is not none %}{{ fmt(p.budget_c) }}<br>
+      {% if p.summary.budget_left_c < 0 %}<span class="bad">Te pasaste por {{ fmt(-p.summary.budget_left_c) }}</span>{% else %}Te quedan {{ fmt(p.summary.budget_left_c) }}{% endif %}
+      {% else %}<span class="muted">Sin presupuesto</span>{% endif %}</td>
+  </tr>{% else %}<tr><td colspan="6" class="muted">Todavía no hay proyectos. Crea el primero aquí abajo.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+<h2 id="nuevo">Nuevo proyecto</h2>{% include 'project_form.html' %}
+{% endblock %}

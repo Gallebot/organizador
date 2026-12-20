@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import dot, post_btn with context %}
+{% block title %}Gastos{% endblock %}
+{% block body %}
+<div class="head"><h1>Gastos y ajustes</h1>
+  <div><a class="btn" href="{{ url_for('money.expense_new', tipo='ajuste') }}">Nuevo ajuste</a>
+  <a class="btn primary" href="{{ url_for('money.expense_new') }}">Nuevo gasto</a></div></div>
+<form method="get" class="inline-form">
+  <label>Tarjeta <select name="tarjeta"><option value="">Todas</option>{% for c in cards %}<option value="{{ c.id }}" {{ 'selected' if sel_card == c.id }}>{{ c.alias }}</option>{% endfor %}</select></label>
+  <label>Estado <select name="estado"><option value="">Todos</option>{% for s in ('pendiente','confirmado','cancelado') %}<option {{ 'selected' if sel_status == s }}>{{ s }}</option>{% endfor %}</select></label>
+  <button class="btn small">Filtrar</button>
+</form>
+<p class="muted">Sólo los gastos <em>confirmados</em> y los ajustes suman al saldo. Los planes MSI se registran en su propia sección para no contarse dos veces.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Fecha</th><th>Tarjeta</th><th>Descripción</th><th>Ciclo (corte)</th><th>Estado</th><th class="r">Importe</th><th></th></tr></thead>
+  <tbody>
+  {% for m in rows %}
+  <tr class="{{ 'cancelled' if m.status == 'cancelado' }}"><td>{{ m.date }}</td><td>{{ dot(m) }}{{ m.alias }}</td>
+    <td>{% if m.kind == 'ajuste' %}<span class="tag">ajuste</span> {% endif %}{{ m.description }}{% if m.category %} <span class="muted">· {{ m.category }}</span>{% endif %}{% if in_project.get(m.id) %} <a class="tag" href="{{ url_for('projects.detail', pid=in_project[m.id].id) }}">{{ in_project[m.id].name }}</a>{% endif %}</td>
+    <td>{{ cycles[m.id].isoformat() }}</td><td>{{ m.status }}</td><td class="r num">{{ fmt(m.amount_c) }}</td>
+    <td class="acts"><a href="{{ url_for('money.expense_edit', mid=m.id) }}">Editar</a>
+      {% if m.kind == 'gasto' and not in_project.get(m.id) %}<a href="{{ url_for('projects.from_expense', mid=m.id) }}">A proyecto</a>{% endif %}
+      {{ post_btn(url_for('money.expense_delete', mid=m.id), 'Eliminar', 'danger', '¿Eliminar este movimiento? Los saldos se recalcularán.') }}</td></tr>
+  {% else %}<tr><td colspan="7" class="muted">Sin movimientos.</td></tr>{% endfor %}
+  </tbody></table></div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import post_btn with context %}
+{% block title %}Fecha importante{% endblock %}
+{% block body %}
+<h1>{{ 'Editar' if ev and ev.id else 'Nueva' }} fecha importante</h1>
+{% set e = ev or {} %}
+<form method="post" class="card form">
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  <div class="cols">
+    <label>Título <input name="title" value="{{ e.title or '' }}" required maxlength="200"></label>
+    <label>Fecha <input type="date" name="date" value="{{ e.date or today.isoformat() }}" required></label>
+    <label>Categoría (opcional) <input name="category" value="{{ e.category or '' }}" maxlength="60"></label>
+    <label>Tarjeta relacionada (opcional) <select name="card_id"><option value="">—</option>
+      {% for c in cards %}<option value="{{ c.id }}" {{ 'selected' if e.card_id == c.id }}>{{ c.alias }}</option>{% endfor %}</select></label>
+    <label>Importe, MXN (opcional) <input name="amount" inputmode="decimal" value="{{ e.amount if e.amount is defined else (plain(e.amount_c) if e.amount_c is not none else '') }}"></label>
+  </div>
+  <label>Notas <textarea name="notes" rows="2" maxlength="500">{{ e.notes or '' }}</textarea></label>
+  <div class="actions"><button class="btn primary">Guardar</button> <a class="btn" href="{{ url_for('dashboard.calendar_view') }}">Cancelar</a></div>
+</form>
+{% if e.id %}<div class="card narrow">{{ post_btn(url_for('dashboard.event_delete', eid=e.id), 'Eliminar fecha', 'danger', '¿Eliminar esta fecha?') }}</div>{% endif %}
+{% endblock %}

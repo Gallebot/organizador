@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Ciclo{% endblock %}
+{% block body %}
+<h1>{{ 'Editar' if st and st.id else 'Capturar' }} ciclo / estado de cuenta</h1>
+{% set s = st or {} %}
+<form method="post" class="card form">
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  <div class="cols">
+    <label>Tarjeta <select name="card_id" required><option value="">Seleccione…</option>
+      {% for c in cards %}<option value="{{ c.id }}" {{ 'selected' if s.card_id == c.id }}>{{ c.alias }}</option>{% endfor %}</select></label>
+    <label>Fecha de corte <input type="date" name="cut_date" value="{{ s.cut_date or '' }}" required></label>
+    <label>Fecha límite de pago <input type="date" name="due_date" value="{{ s.due_date or '' }}"></label>
+    <label>Saldo al corte, MXN <input name="balance" inputmode="decimal" value="{{ s.balance if s.balance is defined else (plain(s.balance_c) if s.balance_c is not none else '') }}"></label>
+    <label>Pago para no generar intereses, MXN <input name="pay_no_interest" inputmode="decimal" value="{{ s.pay_no_interest if s.pay_no_interest is defined else (plain(s.pay_no_interest_c) if s.pay_no_interest_c is not none else '') }}"></label>
+    <label>Pago mínimo, MXN (opcional) <input name="min_payment" inputmode="decimal" value="{{ s.min_payment if s.min_payment is defined else (plain(s.min_payment_c) if s.min_payment_c is not none else '') }}"></label>
+    <label>Fecha del estado o de captura <input type="date" name="captured_date" value="{{ s.captured_date or today.isoformat() }}" required></label>
+  </div>
+  <label>Notas <textarea name="notes" rows="2" maxlength="500">{{ s.notes or '' }}</textarea></label>
+  <div class="actions"><button class="btn primary">Guardar</button> <a class="btn" href="{{ url_for('recon.index') }}">Cancelar</a></div>
+</form>
+{% endblock %}

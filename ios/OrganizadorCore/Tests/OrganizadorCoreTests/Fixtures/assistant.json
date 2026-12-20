@@ -1,0 +1,25 @@
+{
+  "draft_id": 13,
+  "kind": "acciones",
+  "message": "Plan MSI: $6,000.00 a 6 meses en Oro (Almacén Sol de Tinta), hoy. ¿Lo guardo?",
+  "ready": true,
+  "missing_card": false,
+  "actions": [
+    {
+      "type": "msi",
+      "summary": "MSI · $6,000.00 en 6 cuotas de $1,000.00 · Oro · Almacén Sol de Tinta · 12 oct 2026",
+      "card_id": 3,
+      "card_alias": "Oro",
+      "description": "Almacén Sol de Tinta",
+      "amount_c": 600000,
+      "date": "2026-10-12",
+      "status": "activo",
+      "category": null,
+      "payment_type": null,
+      "installments": 6,
+      "installment_c": 100000,
+      "missing": [],
+      "ready": true
+    }
+  ]
+}

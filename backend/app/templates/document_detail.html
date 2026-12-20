@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import dot, post_btn with context %}
+{% block title %}Estado de cuenta PDF{% endblock %}
+{% block body %}
+{% set STATUS = {'coincide': 'Coincide', 'ambigua': 'Ambigua', 'diferencia': 'Diferencia', 'solo_pdf': 'Sólo en el PDF'} %}
+<div class="head"><h1>{{ dot(card) }}{{ card.alias }} · corte {{ doc.period_cut }}</h1>
+  <div><a class="btn" href="{{ url_for('docs.download', did=doc.id) }}">Descargar archivo</a>
+  {{ post_btn(url_for('docs.delete', did=doc.id), 'Eliminar PDF', 'danger', '¿Eliminar el PDF? Los movimientos ya confirmados se conservan.') }}</div></div>
+<p class="muted">{{ doc.original_name }} · {{ (doc.size_bytes / 1024)|round|int }} KB · cargado {{ doc.uploaded_at[:16] }} ·
+  {{ {'propuesta':'por revisar','confirmado':'confirmado','error':'sin extracción'}[doc.status] }}</p>
+
+{% if doc.status == 'error' %}
+<div class="flash error">{{ doc.error }}</div>
+<p><a class="btn primary" href="{{ url_for('recon.new', tarjeta=card.id, corte=doc.period_cut) }}">Capturar los datos manualmente</a>
+  El PDF queda asociado a este ciclo; sus registros no se modificaron.</p>
+{% endif %}
+
+{% if proposal and doc.status == 'propuesta' %}
+<section class="card proposed">
+  <h2>Propuesta extraída <span class="tag programado">sin confirmar</span></h2>
+  <p class="muted">Valores leídos {{ 'por el asistente con IA' if proposal.source == 'ia' else 'del PDF con reglas locales' }}. Revise cada campo, sobre todo los marcados como dudosos, y corrija lo necesario.</p>
+  <form method="post" action="{{ url_for('docs.save_proposal', did=doc.id) }}" class="form">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <div class="cols">
+    {% for key, label, kind in header_fields %}{% set h = proposal.header[key] %}
+      <label>{{ label }} <span class="conf {{ h.conf }}">{{ conf_label[h.conf] }}</span>
+        {% if kind == 'date' %}<input type="date" name="h_{{ key }}" value="{{ h.value or '' }}">
+        {% else %}<input name="h_{{ key }}" inputmode="decimal" value="{{ plain(h.value) }}">{% endif %}
+        {% if h.alts %}<small class="muted">Otros valores hallados: {% for a in h.alts %}{{ fmt(a) if kind == 'money' else a }}{{ ', ' if not loop.last }}{% endfor %}</small>{% endif %}</label>
+    {% endfor %}</div>
+    <h3>Movimientos detectados</h3>
+    {% set rows = proposal.txns + [None, None, None] %}
+    <input type="hidden" name="t_n" value="{{ rows|length }}">
+    <div class="scroll"><table><thead><tr><th>Fecha</th><th>Descripción</th><th>Tipo</th><th class="r">Importe</th><th>MSI cuota</th><th>de</th><th>Confianza</th><th>Quitar</th></tr></thead><tbody>
+    {% for t in rows %}{% set i = loop.index0 %}
+      <tr class="{{ 'lowconf' if t and t.conf == 'media' }}">
+        <td><input type="date" name="t{{ i }}_date" value="{{ t.date if t else '' }}"></td>
+        <td><input name="t{{ i }}_desc" value="{{ t.description if t else '' }}" maxlength="120"></td>
+        <td><select name="t{{ i }}_kind"><option value="cargo" {{ 'selected' if t and t.kind == 'cargo' }}>Cargo</option><option value="abono" {{ 'selected' if t and t.kind == 'abono' }}>Abono/pago</option></select></td>
+        <td><input name="t{{ i }}_amt" inputmode="decimal" class="amt" value="{{ plain(t.amount_c) if t else '' }}"></td>
+        <td><input type="number" min="1" max="60" class="short" name="t{{ i }}_msi_n" value="{{ t.msi.n if t and t.msi else '' }}"></td>
+        <td><input type="number" min="1" max="60" class="short" name="t{{ i }}_msi_of" value="{{ t.msi.of if t and t.msi else '' }}"></td>
+        <td>{% if t %}<span class="conf {{ t.conf }}">{{ conf_label[t.conf] }}</span>{% else %}<span class="muted">fila nueva</span>{% endif %}</td>
+        <td>{% if t %}<input type="checkbox" name="t{{ i }}_del" value="1">{% endif %}</td></tr>
+    {% endfor %}</tbody></table></div>
+    <button class="btn primary">Guardar propuesta y comparar</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Comparación con sus registros</h2>
+  <details><summary>Reglas de coincidencia</summary><ul>{% for r in rules %}<li>{{ r }}</li>{% endfor %}</ul></details>
+  <p>Saldo al corte del PDF: <strong>{{ fmt(proposal.header.balance_c.value) }}</strong> · saldo calculado localmente al {{ doc.period_cut }}: <strong>{{ fmt(cmp.calculated) }}</strong> ·
+    diferencia: <strong class="{{ 'bad' if cmp.balance_diff }}">{{ fmt(cmp.balance_diff, sign=True) if cmp.balance_diff is not none else 'No disponible' }}</strong>
+    {% if cmp.balance_diff %}(puede registrar un ajuste desde <a href="{{ url_for('recon.index') }}">Conciliación</a>){% endif %}</p>
+  <form method="post" action="{{ url_for('docs.confirm', did=doc.id) }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}"><input type="hidden" name="sig" value="{{ cmp.signature }}">
+    <div class="scroll"><table><thead><tr><th>#</th><th>PDF</th><th class="r">Importe</th><th>Resultado</th><th>Detalle</th><th>Decisión</th></tr></thead><tbody>
+    {% for it in cmp['items'] %}{% set t = it.txn %}
+      <tr><td>{{ it.idx + 1 }}</td><td>{{ t.date }} · {{ t.description }}{% if t.msi %} <span class="tag">MSI {{ t.msi.n }}/{{ t.msi.of }}</span>{% endif %}{% if t.kind == 'abono' %} <span class="tag realizado">abono</span>{% endif %}</td>
+        <td class="r num">{{ fmt(t.amount_c) }}</td>
+        <td><span class="tag st-{{ it.status }}">{{ STATUS[it.status] }}</span></td>
+        <td>{% if it.local %}{{ it.local.description }} ({{ it.local.date if it.local.date is defined else '' }}){% endif %}
+          {% for name, a, b in it.diffs %}<br><small class="bad">{{ name }}: sistema {{ fmt(a) if name.startswith('importe') else a }} → PDF {{ fmt(b) if name.startswith('importe') else b }}</small>{% endfor %}
+          {% if it.status == 'solo_pdf' and it.type == 'msi' %}<br><small>No hay plan MSI parecido: <a href="{{ url_for('money.msi_new', tarjeta=card.id) }}">registrar plan</a>.</small>{% endif %}</td>
+        <td>{% if it.status == 'coincide' %}<span class="muted">—</span>
+          {% elif it.status == 'diferencia' %}<select name="act_{{ it.idx }}"><option value="">Dejar como está</option><option value="corregir">Corregir registro local con el PDF</option></select>
+          {% elif it.type == 'msi' %}<span class="muted">—</span>
+          {% else %}{% set kindwant = 'gasto' if it.type == 'cargo' else 'pago' %}
+            {% set opts = (it.candidates if it.status == 'ambigua' else cmp.only_local)|selectattr('kind', 'equalto', kindwant)|list %}
+            <select name="act_{{ it.idx }}"><option value="">Dejar sin resolver</option><option value="agregar">Agregar como {{ 'gasto confirmado' if kindwant == 'gasto' else 'pago realizado' }}</option>{% if opts %}<option value="vincular">Vincular con…</option>{% endif %}</select>
+            {% if opts %}<select name="link_{{ it.idx }}">{% for m in opts %}<option value="{{ m.id }}">{{ m.date }} · {{ m.description }} · {{ fmt(m.amount_c) }}</option>{% endfor %}</select>{% endif %}
+          {% endif %}</td></tr>
+    {% else %}<tr><td colspan="6" class="muted">La propuesta no tiene movimientos.</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% if cmp.only_local %}
+    <h3>Sólo en el sistema (no aparecen en el PDF)</h3>
+    <ul class="list">{% for m in cmp.only_local %}<li>{{ m.date }} · {{ m.description }} · {{ fmt(m.amount_c) }} <span class="tag">{{ m.kind }}</span> — se conserva; nunca se elimina automáticamente.</li>{% endfor %}</ul>
+    {% endif %}
+    <h3>Ciclo / estado de cuenta</h3>
+    <label class="row"><input type="checkbox" name="apply_header" value="1"> {{ 'Actualizar' if cmp.existing_statement else 'Crear' }} el ciclo del corte {{ doc.period_cut }} con los datos del encabezado de la propuesta</label>
+    <div class="actions"><button class="btn primary" data-confirm="¿Aplicar únicamente las decisiones elegidas? Se registrarán en el historial.">Confirmar decisiones elegidas</button></div>
+    <p class="muted">Sólo se aplican las decisiones que elija arriba; lo demás queda igual.</p>
+  </form>
+</section>
+{% endif %}
+
+{% if doc.status == 'confirmado' %}
+<section class="card"><h2>Decisiones confirmadas</h2>
+  {% if decisions %}<ul class="list">{% for d in decisions %}<li>{{ d.action }}{% if d.description %} · {{ d.description }} · {{ fmt(d.amount_c) }}{% endif %}</li>{% endfor %}</ul>
+  {% else %}<p class="muted">Se confirmó sin aplicar cambios.</p>{% endif %}
+  <p class="muted">Consulte el detalle completo en el <a href="{{ url_for('dashboard.history') }}">historial</a>.</p></section>
+{% endif %}
+{% endblock %}

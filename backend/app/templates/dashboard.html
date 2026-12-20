@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import dot, util_bar, post_btn with context %}
+{% block title %}Panel{% endblock %}
+{% block body %}
+<h1>Panel</h1>
+<p class="muted">Cálculos al {{ today.strftime('%d/%m/%Y') }} según lo registrado (estimación local, no el saldo oficial del emisor). Cifras en MXN.</p>
+
+{% if overdue %}
+<div class="flash error"><strong>Pagos programados vencidos sin marcar como realizados:</strong>
+  <ul>{% for p in overdue %}<li>{{ p.alias }} · {{ p.description }} · {{ fmt(p.amount_c) }} · {{ p.date }} — <a href="{{ url_for('money.payment_edit', pid=p.id) }}">revisar</a></li>{% endfor %}</ul></div>
+{% endif %}
+
+<section class="kpis">
+  <div class="kpi"><span>Límite total</span><b>{{ fmt(tot.limit) }}</b><small>{{ rows|length - tot.n_without_limit }} tarjetas con límite</small></div>
+  <div class="kpi"><span>Saldo comprometido</span><b>{{ fmt(tot.committed) }}</b><small>incluye MSI pendiente {{ fmt(tot.msi_pending) }}</small></div>
+  <div class="kpi"><span>Crédito disponible</span><b>{{ fmt(tot.available) }}</b>{% if tot.excess %}<small class="bad">Exceso sobre límite: {{ fmt(tot.excess) }}</small>{% endif %}</div>
+  <div class="kpi"><span>Utilización global</span><b>{% if tot.util is none %}No disponible{% else %}{{ tot.util }}%{% endif %}</b>
+    <small>{% if target %}Meta: {{ target|int }}%{% else %}Sin meta definida{% endif %}</small></div>
+  <div class="kpi"><span>Cargo MSI del ciclo</span><b>{{ fmt(tot.msi_charge) }}</b><small>cuotas mensuales activas</small></div>
+  <div class="kpi"><span>Pagos programados</span><b>{{ fmt(scheduled_total) }}</b><small>no reducen el saldo hasta marcarse realizados</small></div>
+</section>
+
+{% if tot.n_without_limit %}
+<div class="flash warn">{{ tot.n_without_limit }} tarjeta(s) sin límite configurado ({% for r in tot.without_limit %}{{ r.card.alias }}{{ ', ' if not loop.last }}{% endfor %}) quedan fuera de límite, disponible, utilización y gráficas. Su saldo comprometido ({{ fmt(tot.committed_without_limit) }}) no está en los totales.</div>
+{% endif %}
+
+<section class="card">
+  <h2>Por tarjeta</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Tarjeta</th><th class="r">Límite</th><th class="r">Saldo comprometido</th><th class="r">MSI pendiente</th><th class="r">Disponible</th><th>Utilización</th><th>Datos de</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr><td>{{ dot(r.card) }}<a href="{{ url_for('cards.detail', cid=r.card.id) }}">{{ r.card.alias }}</a></td>
+        <td class="r num">{{ fmt(r.limit) }}</td>
+        <td class="r num">{{ fmt(r.committed) }}</td>
+        <td class="r num">{{ fmt(r.msi_pending) }}</td>
+        <td class="r num">{{ fmt(r.available) }}{% if r.excess %}<br><small class="bad">excede {{ fmt(r.excess) }}</small>{% endif %}</td>
+        <td>{{ util_bar(r.util, target) }}</td>
+        <td class="muted">{{ (r.last_update or '—')[:10] }}</td></tr>
+    {% endfor %}
+    <tr class="total"><td>Total con límite</td><td class="r num">{{ fmt(tot.limit) }}</td><td class="r num">{{ fmt(tot.committed) }}</td><td class="r num">{{ fmt(tot.msi_pending) }}</td><td class="r num">{{ fmt(tot.available) }}</td><td>{{ util_bar(tot.util, target) }}</td><td></td></tr>
+    </tbody></table></div>
+  <form method="post" action="{{ url_for('dashboard.set_target') }}" class="inline-form">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <label>Meta visual de utilización global (%) <input type="number" name="target" min="1" max="100" value="{{ target|int if target else '' }}" class="short"></label>
+    <button class="btn small">Guardar meta</button>
+  </form>
+</section>
+
+<section class="grid2">
+  <div class="card"><h2>Límite vs. saldo usado</h2>
+    <div class="chartbox"><canvas id="barChart" role="img" aria-label="Barras de límite y saldo usado por tarjeta"></canvas></div>
+    {% if tot.n_without_limit %}<p class="muted">Excluidas por falta de límite: {% for r in tot.without_limit %}{{ r.card.alias }}{{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}</div>
+  <div class="card"><h2>Usado vs. disponible</h2>
+    <div class="chartbox"><canvas id="pieChart" role="img" aria-label="Distribución del límite usado y disponible"></canvas></div></div>
+</section>
+<script type="application/json" id="chart-data">{{ chart|tojson }}</script>
+
+<section class="grid2">
+  <div class="card"><h2>Próximos vencimientos y pagos (30 días)</h2>
+    {% if upcoming %}<ul class="list">{% for e in upcoming %}
+      <li><span class="tag {{ e.type }}">{{ 'Límite' if e.type == 'limite' else 'Pago' }}</span> <strong>{{ e.date.strftime('%d/%m') }}</strong> {{ e.title }}{% if e.amount %} · {{ fmt(e.amount) }}{% endif %}</li>{% endfor %}</ul>
+    {% else %}<p class="muted">Sin vencimientos en 30 días.</p>{% endif %}</div>
+  <div class="card"><h2>Pagos pendientes</h2>
+    {% if pending_pay %}<ul class="list">{% for p in pending_pay %}
+      <li><strong>{{ p.date[5:] }}</strong> {{ p.alias }} · {{ fmt(p.amount_c) }} {{ post_btn(url_for('money.payment_done', pid=p.id), 'Marcar realizado', next=url_for('dashboard.index')) }}</li>{% endfor %}</ul>
+    {% else %}<p class="muted">Sin pagos programados.</p>{% endif %}</div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script><script src="{{ url_for('static', filename='charts.js') }}" defer></script>{% endblock %}

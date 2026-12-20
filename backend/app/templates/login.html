@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Acceso{% endblock %}
+{% block body %}
+<section class="card narrow">
+  <h1>Organizador de tarjetas</h1>
+  {% if config.DEMO_MODE %}<p>Acceso público de la demo. Usuario <code>{{ config.DEMO_USERNAME }}</code> y contraseña <code>{{ config.DEMO_PASSWORD }}</code>.</p>{% endif %}
+  {% if not configured %}<div class="flash error">Aún no hay contraseña configurada. En el servidor ejecute: <code>python manage.py set-password</code></div>{% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    {% if config.DEMO_MODE %}<label>Usuario <input name="username" autocomplete="username" value="{{ config.DEMO_USERNAME }}" required></label>{% endif %}
+    <label>Contraseña <input type="password" name="password" autocomplete="current-password" autofocus required></label>
+    <button class="btn primary">Entrar</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% macro dot(card) %}<span class="dot" style="background:{{ card.color }}"></span>{% endmacro %}
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ csrf_token }}">{% endmacro %}
+{% macro post_btn(url, label, cls='', confirm='', next='') %}
+<form method="post" action="{{ url }}" class="inline">{{ csrf() }}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+<button class="btn small {{ cls }}" {% if confirm %}data-confirm="{{ confirm }}"{% endif %}>{{ label }}</button></form>
+{% endmacro %}
+{% macro util_bar(util, target=None) %}
+{% if util is none %}<span class="muted">No disponible</span>{% else %}
+<div class="bar" title="{{ util }}%"><i class="{{ 'over' if util > 100 else ('warn' if util > 70 else '') }}" data-w="{{ [util, 100]|min|int }}"></i>{% if target %}<b data-l="{{ target|int }}"></b>{% endif %}</div>
+<span class="num">{{ util }}%</span>{% endif %}
+{% endmacro %}

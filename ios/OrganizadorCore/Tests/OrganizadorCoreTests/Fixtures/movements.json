@@ -1,0 +1,22 @@
+{
+  "has_more": false,
+  "items": [
+    {
+      "amount_c": 12550,
+      "card_alias": "Tarjeta de ejemplo",
+      "card_id": 1,
+      "category": null,
+      "cycle_override": null,
+      "date": "2026-09-26",
+      "description": "Compra de prueba",
+      "id": 1,
+      "kind": "gasto",
+      "notes": null,
+      "payment_type": null,
+      "reference": null,
+      "revision": 1,
+      "status": "confirmado"
+    }
+  ],
+  "next_cursor": null
+}

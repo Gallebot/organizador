@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import dot with context %}
+{% block title %}Estados de cuenta PDF{% endblock %}
+{% block body %}
+<h1>Estados de cuenta PDF</h1>
+{% if config.DEMO_MODE %}
+<p class="flash warn">La carga de archivos está desactivada en la demo.</p>
+{% else %}
+<p class="muted">El PDF se lee dentro del servidor (sin OCR ni servicios externos). El resultado es una <strong>propuesta</strong> que usted revisa, edita y compara; nada cambia sus registros hasta que lo confirme.</p>
+<section class="card">
+  <h2>Cargar estado de cuenta</h2>
+  <form method="post" action="{{ url_for('docs.upload') }}" enctype="multipart/form-data" class="form">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <div class="cols">
+      <label>Tarjeta <select name="card_id" required><option value="">Seleccione…</option>{% for c in cards %}<option value="{{ c.id }}" {{ 'selected' if sel == c.id }}>{{ c.alias }}</option>{% endfor %}</select></label>
+      <label>Periodo: fecha de corte del estado <input type="date" name="period_cut" required></label>
+      <label>Archivo PDF (máx. {{ max_mb }} MB) <input type="file" name="file" accept="application/pdf,.pdf" required></label>
+    </div>
+    <button class="btn primary">Cargar y extraer</button>
+  </form>
+</section>
+{% endif %}
+<div class="scroll"><table>
+  <thead><tr><th>Corte</th><th>Tarjeta</th><th>Archivo</th><th>Estado</th><th>Cargado</th><th></th></tr></thead>
+  <tbody>{% for d in docs %}
+  <tr><td>{{ d.period_cut }}</td><td>{{ dot(d) }}{{ d.alias }}</td><td>{{ d.original_name }} <span class="muted">({{ (d.size_bytes / 1024)|round|int }} KB)</span></td>
+    <td><span class="tag {{ {'propuesta':'programado','confirmado':'realizado','error':'cancelado'}[d.status] }}">{{ {'propuesta':'por revisar','confirmado':'confirmado','error':'sin extracción'}[d.status] }}</span></td>
+    <td>{{ d.uploaded_at[:16] }}</td><td><a href="{{ url_for('docs.detail', did=d.id) }}">Abrir</a></td></tr>
+  {% else %}<tr><td colspan="6" class="muted">Aún no hay PDFs cargados.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

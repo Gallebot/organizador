@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import csrf with context %}
+{% block title %}Eliminar tarjeta{% endblock %}
+{% block body %}
+<section class="card narrow">
+  <h1>Eliminar {{ card.alias }}</h1>
+  {% if deps %}
+    <div class="flash warn">Esta tarjeta tiene registros asociados: {% for k, n in deps.items() %}{{ n }} {{ k }}{{ ', ' if not loop.last }}{% endfor %}.
+      Lo recomendable es <strong>archivarla</strong> para conservar el historial.</div>
+    <form method="post" action="{{ url_for('cards.archive', cid=card.id) }}">{{ csrf() }}<button class="btn primary">Archivar en lugar de eliminar</button></form>
+    <hr>
+    <form method="post">{{ csrf() }}
+      <label class="row"><input type="checkbox" name="confirm_all" value="1"> Entiendo que se eliminarán también todos esos registros de forma permanente.</label>
+      <button class="btn danger" data-confirm="¿Eliminar definitivamente la tarjeta y todos sus registros?">Eliminar definitivamente</button>
+    </form>
+  {% else %}
+    <p>La tarjeta no tiene registros dependientes.</p>
+    <form method="post">{{ csrf() }}<button class="btn danger">Eliminar</button> <a class="btn" href="{{ url_for('cards.detail', cid=card.id) }}">Cancelar</a></form>
+  {% endif %}
+</section>
+{% endblock %}

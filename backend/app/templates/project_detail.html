@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import post_btn with context %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block body %}
+<div class="head"><h1>{{ project.name }}</h1><a class="btn" href="{{ url_for('projects.edit', pid=project.id) }}">Editar proyecto</a></div>
+<p><span class="tag">{{ project.status|capitalize }}</span> {{ project.start_date or 'Sin inicio' }} · {{ project.end_date or 'Sin fecha final' }}</p>
+{% if project.notes %}<p class="pre">{{ project.notes }}</p>{% endif %}
+<div class="kpis">
+  <div class="kpi"><span>Total del proyecto</span><b>{{ fmt(summary.total_c) }}</b></div>
+  <div class="kpi"><span>Pagado por ti</span><b>{{ fmt(summary.paid_by_me_c) }}</b></div>
+  <div class="kpi"><span>Tu parte</span><b>{{ fmt(summary.my_share_c) }}</b></div>
+  <div class="kpi"><span>Presupuesto para tu parte</span>
+    {% if project.budget_c is not none %}<b>{{ fmt(project.budget_c) }}</b><small class="{{ 'bad' if summary.budget_left_c < 0 }}">{% if summary.budget_left_c < 0 %}Te pasaste por {{ fmt(-summary.budget_left_c) }}{% else %}Te quedan {{ fmt(summary.budget_left_c) }}{% endif %}</small>
+    {% else %}<b>Sin presupuesto</b>{% endif %}</div>
+</div>
+<div class="grid2">
+  <section class="card"><h2>Por forma de pago</h2><ul class="list">
+    <li>Efectivo <strong class="num">{{ fmt(summary.by_method.efectivo) }}</strong></li>
+    {% for alias, amount in summary.by_method.tarjetas.items() %}<li>{{ alias }} <strong class="num">{{ fmt(amount) }}</strong></li>{% endfor %}
+    <li>Pagado por otras personas <strong class="num">{{ fmt(summary.by_method.personas) }}</strong></li>
+  </ul></section>
+  <section class="card"><h2>Por categoría</h2><ul class="list">
+    {% for category, amount in summary.by_category.items() %}<li>{{ category }} <strong class="num">{{ fmt(amount) }}</strong></li>
+    {% else %}<li class="muted">Todavía no hay gastos.</li>{% endfor %}
+  </ul></section>
+</div>
+<section class="card">
+  <div class="head"><h2>Gastos</h2><a class="btn primary" href="{{ url_for('projects.item_new', pid=project.id) }}">Agregar gasto</a></div>
+  <div class="scroll"><table>
+    <thead><tr><th>Fecha</th><th>Descripción</th><th>Categoría</th><th>Formas de pago</th><th>Participantes</th><th class="r">Total</th><th>Ticket</th><th>Acciones</th></tr></thead>
+    <tbody>{% for item in items %}<tr>
+      <td>{{ item.date }}</td><td>{{ item.description }}{% if item.notes %}<br><small class="muted">{{ item.notes }}</small>{% endif %}</td><td>{{ item.category or 'Sin categoría' }}</td>
+      <td>{% for payment in item.payments %}{{ ' · ' if not loop.first }}{{ payment.card_alias if payment.method == 'tarjeta' else ('Pagó ' ~ payment.person_name if payment.method == 'persona' else 'Efectivo') }} {{ fmt(payment.amount_c) }}{% endfor %}</td>
+      <td>{% for person in item.split %}{{ ' · ' if not loop.first }}{{ names.get(person, 'Persona eliminada') }}{% endfor %}</td>
+      <td class="r num">{{ fmt(item.total_c) }}</td>
+      <td>{% if item.receipt %}<a href="{{ url_for('projects.ticket', pid=project.id, iid=item.id) }}" target="_blank" rel="noopener">Ver ticket</a>{% else %}<span class="muted">Sin ticket</span>{% endif %}</td>
+      <td class="acts"><a class="btn small" href="{{ url_for('projects.item_edit', pid=project.id, iid=item.id) }}">Editar</a>
+        {{ post_btn(url_for('projects.item_delete', pid=project.id, iid=item.id), 'Eliminar', 'danger', '¿Eliminar el gasto del proyecto? Los cargos creados aquí se borran; los que ya estaban en Gastos se conservan.') }}</td>
+    </tr>{% else %}<tr><td colspan="8" class="muted">Agrega el primer gasto del proyecto.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="card"><h2>Personas</h2>
+  <ul class="list"><li>Tú</li>{% for person in people %}<li>{{ person.name }}
+    {{ post_btn(url_for('projects.person_delete', pid=project.id, person_id=person.id), 'Quitar', 'danger', '¿Quitar a esta persona? Se ajustará el reparto y se borrarán sus reembolsos.') }}
+  </li>{% endfor %}</ul>
+  <form method="post" action="{{ url_for('projects.person_add', pid=project.id) }}" class="inline-form">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <label>Nombre de la persona <input name="name" maxlength="60" required></label><button class="btn">Agregar persona</button>
+  </form>
+</section>
+<section class="card"><h2>Cuentas entre personas</h2>
+  <ul class="list">{% for balance in summary.balances %}<li>
+    {% if balance.net_c > 0 %}Le debes {{ fmt(balance.net_c) }} a {{ balance.name }}{% elif balance.net_c < 0 %}{{ balance.name }} te debe {{ fmt(-balance.net_c) }}{% else %}{{ balance.name }}: A mano{% endif %}
+    <br><small class="muted">Pagó {{ fmt(balance.paid_c) }} · Su parte {{ fmt(balance.share_c) }}</small>
+  </li>{% else %}<li class="muted">Agrega personas para repartir los gastos y registrar reembolsos.</li>{% endfor %}</ul>
+  {% if people %}
+  <h3>Registrar reembolso</h3>
+  <form method="post" action="{{ url_for('projects.settlement_add', pid=project.id) }}" class="form">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <div class="cols">
+      <label>Persona <select name="person_id" required>{% for person in people %}<option value="{{ person.id }}">{{ person.name }}</option>{% endfor %}</select></label>
+      <label>Importe, MXN <input name="amount" inputmode="decimal" required></label>
+      <label>Dirección <select name="direction"><option value="me_pago">Me pagó</option><option value="le_pague">Le pagué</option></select></label>
+      <label>Fecha <input type="date" name="date" value="{{ today.isoformat() }}" required></label>
+    </div>
+    <label>Notas <textarea name="notes" rows="2" maxlength="500"></textarea></label>
+    <button class="btn primary">Guardar reembolso</button>
+  </form>
+  {% endif %}
+  <h3>Reembolsos</h3>
+  <div class="scroll"><table><thead><tr><th>Fecha</th><th>Persona</th><th>Dirección</th><th class="r">Importe</th><th>Notas</th><th>Acciones</th></tr></thead>
+    <tbody>{% for s in settlements %}<tr><td>{{ s.date }}</td><td>{{ s.name }}</td><td>{{ 'Me pagó' if s.amount_c > 0 else 'Le pagué' }}</td><td class="r num">{{ fmt(s.amount_c|abs) }}</td><td>{{ s.notes or '—' }}</td>
+      <td>{{ post_btn(url_for('projects.settlement_delete', pid=project.id, sid=s.id), 'Eliminar', 'danger', '¿Eliminar este reembolso?') }}</td></tr>
+    {% else %}<tr><td colspan="6" class="muted">Todavía no hay reembolsos.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<p><a href="{{ url_for('projects.index') }}">Todos los proyectos</a></p>
+{{ post_btn(url_for('projects.delete', pid=project.id), 'Eliminar proyecto', 'danger', '¿Eliminar el proyecto? Los cargos a tarjetas se conservan en Gastos') }}
+{% endblock %}

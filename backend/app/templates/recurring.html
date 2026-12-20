@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import dot, csrf, post_btn with context %}
+{% block title %}Recurrentes{% endblock %}
+{% block body %}
+<div class="head"><h1>Gastos recurrentes · {{ data.month }}</h1><a class="btn primary" href="{{ url_for('money.recurring_new') }}">Nuevo recurrente</a></div>
+{% set b = data.budget %}
+<div class="card">
+  <p><strong>Presupuesto del mes: {{ fmt(b.total_c) }}</strong></p>
+  <p class="muted">Recurrentes {{ fmt(b.recurring_c) }} (ya registrados {{ fmt(b.registered_c) }}, por registrar {{ fmt(b.pending_c) }}) + cuotas MSI del ciclo {{ fmt(b.msi_c) }}.</p>
+</div>
+<p class="muted">Cada mes registra el cargo real en la tarjeta donde se cobró; esa tarjeta queda como la habitual para el siguiente mes.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Día</th><th>Concepto</th><th>Tarjeta habitual</th><th class="r">Estimado</th><th>Este mes</th><th></th></tr></thead>
+  <tbody>
+  {% for r in data['items'] %}
+  <tr class="{{ 'cancelled' if not r.active }}"><td>{{ r.day }}</td>
+    <td>{{ r.description }}{% if r.category %} <span class="muted">· {{ r.category }}</span>{% endif %}{% if not r.active %} <span class="tag">pausado</span>{% endif %}</td>
+    <td>{% if r.alias %}{{ dot(r) }}{{ r.alias }}{% else %}<span class="muted">—</span>{% endif %}</td>
+    <td class="r num">{{ fmt(r.amount_c) }}</td>
+    <td>{% if r.this_month %}{{ dot(r.this_month) }}{{ fmt(r.this_month.amount_c) }} el {{ r.this_month.date }} <a href="{{ url_for('money.expense_edit', mid=r.this_month.id) }}">Editar</a>
+      {% elif r.active %}
+      <form method="post" action="{{ url_for('money.recurring_register', rid=r.id) }}" class="inline">{{ csrf() }}
+        <select name="card_id" required aria-label="Tarjeta">{% for c in cards if c.active %}<option value="{{ c.id }}" {{ 'selected' if r.card_id == c.id }}>{{ c.alias }}</option>{% endfor %}</select>
+        <input name="amount" inputmode="decimal" size="8" value="{{ plain(r.amount_c) }}" aria-label="Importe" required>
+        <input type="date" name="date" value="{{ r.due }}" aria-label="Fecha" required>
+        <button class="btn small primary">Registrar</button></form>
+      {% else %}<span class="muted">—</span>{% endif %}</td>
+    <td class="acts"><a href="{{ url_for('money.recurring_edit', rid=r.id) }}">Editar</a>
+      {{ post_btn(url_for('money.recurring_delete', rid=r.id), 'Eliminar', 'danger', '¿Eliminar este recurrente? Los gastos ya registrados se conservan.') }}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">Sin gastos recurrentes. Agrega suscripciones, servicios o cualquier cargo mensual.</td></tr>{% endfor %}
+  </tbody></table></div>
+{% endblock %}

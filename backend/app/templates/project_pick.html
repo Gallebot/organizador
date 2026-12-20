@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Agregar a proyecto{% endblock %}
+{% block body %}
+<h1>Agregar a proyecto</h1>
+<p><strong>{{ move.description }}</strong> · {{ fmt(move.amount_c) }} · {{ move.card_alias }} · {{ move.date }}</p>
+<p class="muted">El proyecto usará este mismo cargo; no se crea otro en la tarjeta. En el siguiente paso puedes agregar otras formas de pago y elegir con quién se divide.</p>
+<section class="card"><h2>Elige el proyecto</h2>
+  {% for p in rows %}<p><a class="btn" href="{{ url_for('projects.item_new', pid=p.id, movimiento=move.id) }}">{{ p.name }}</a>
+    <span class="muted">{{ p.n_items }} gastos · {{ fmt(p.summary.total_c) }}</span></p>
+  {% else %}<p class="muted">No tienes proyectos activos. <a href="{{ url_for('projects.index') }}#nuevo">Crea uno</a> y vuelve a este gasto.</p>{% endfor %}
+</section>
+<a class="btn" href="{{ url_for('money.expenses') }}">Cancelar</a>
+{% endblock %}

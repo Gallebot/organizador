@@ -1,0 +1,2 @@
+{% extends 'base.html' %}
+{% block body %}<section class="card narrow"><h1>{{ err.code }}</h1><p>{{ err.description }}</p><p><a href="{{ url_for('dashboard.index') }}">Volver al panel</a></p></section>{% endblock %}

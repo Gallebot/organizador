@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Editar' if card and card.id else 'Nueva' }} tarjeta{% endblock %}
+{% block body %}
+<h1>{{ 'Editar tarjeta' if card and card.id else 'Nueva tarjeta' }}</h1>
+{% set c = card or {} %}
+<form method="post" class="card form">
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  <div class="cols">
+    <label>Alias <input name="alias" value="{{ c.alias or '' }}" required maxlength="60"></label>
+    <label>Emisor <input name="issuer" value="{{ c.issuer or '' }}" required maxlength="60"></label>
+    <label>Red / tipo (opcional) <input name="network" value="{{ c.network or '' }}" maxlength="30"></label>
+    <label>Últimos 4 dígitos (opcional) <input name="last4" value="{{ c.last4 or '' }}" inputmode="numeric" pattern="\d{4}" maxlength="4"></label>
+    <label>Límite de crédito, MXN (vacío = desconocido)
+      <input name="credit_limit" inputmode="decimal" value="{{ c.credit_limit if c.credit_limit is defined else (plain(c.credit_limit_c) if c.credit_limit_c is not none else '') }}"></label>
+    <label>Color <input type="color" name="color" value="{{ c.color or '#4b5563' }}"></label>
+  </div>
+  <fieldset><legend>Fecha de corte</legend>
+    <label class="row"><input type="radio" name="cut_rule" value="day" {{ 'checked' if (c.cut_rule or 'day') == 'day' }}> Día fijo del mes
+      <input class="short" type="number" name="cut_day" min="1" max="31" value="{{ c.cut_day or '' }}"></label>
+    <label class="row"><input type="radio" name="cut_rule" value="last" {{ 'checked' if c.cut_rule == 'last' }}> Último día natural del mes</label>
+    <p class="muted">Si el mes no tiene ese día, el corte cae en el último día del mes.</p>
+  </fieldset>
+  <fieldset><legend>Fecha límite de pago</legend>
+    <label class="row"><input type="radio" name="due_rule" value="day" {{ 'checked' if (c.due_rule or 'day') == 'day' }}> Día del mes
+      <input class="short" type="number" name="due_value_day" min="1" max="31" value="{{ c.due_value if (c.due_rule or 'day') == 'day' and c.due_value else '' }}"></label>
+    <label class="row"><input type="radio" name="due_rule" value="offset" {{ 'checked' if c.due_rule == 'offset' }}> Días naturales después del corte
+      <input class="short" type="number" name="due_value_offset" min="1" max="90" value="{{ c.due_value if c.due_rule == 'offset' and c.due_value else '' }}"></label>
+    <p class="muted">Con "día del mes", el vencimiento es la primera vez que ese día ocurre después del corte.</p>
+  </fieldset>
+  <label>Notas <textarea name="notes" rows="3" maxlength="500">{{ c.notes or '' }}</textarea></label>
+  <label>Beneficios y condiciones para el asistente (opcional: MSI, cashback, promociones…) <textarea name="benefits" rows="2" maxlength="400">{{ c.benefits or '' }}</textarea></label>
+  <p class="muted">Por seguridad no se guarda número completo, CVV, NIP ni credenciales. Moneda: MXN.</p>
+  <div class="actions"><button class="btn primary">Guardar</button>
+    <a class="btn" href="{{ url_for('cards.detail', cid=c.id) if c.id else url_for('cards.index') }}">Cancelar</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import dot with context %}
+{% block title %}Conciliación{% endblock %}
+{% block body %}
+<div class="head"><h1>Conciliación</h1><a class="btn primary" href="{{ url_for('recon.new') }}">Capturar ciclo</a></div>
+<p class="muted">Compare lo capturado de cada estado de cuenta con el saldo calculado a su fecha de corte. La conciliación nunca modifica gastos ni pagos por sí sola.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Tarjeta</th><th>Corte</th><th>Fecha límite</th><th class="r">Saldo al corte</th><th class="r">Calculado</th><th class="r">Diferencia</th><th class="r">Pago sin intereses</th><th>Captura</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr><td>{{ dot(r) }}{{ r.alias }}</td><td>{{ r.cut_date }}</td><td>{{ r.due_date or '—' }}</td>
+    <td class="r num">{{ fmt(r.balance_c) }}</td><td class="r num">{{ fmt(r.calculated) }}</td>
+    <td class="r num {{ 'bad' if r.diff }}">{{ fmt(r.diff, sign=True) if r.diff is not none else '—' }}</td>
+    <td class="r num">{{ fmt(r.pay_no_interest_c) }}</td><td>{{ r.captured_date }}</td>
+    <td><a href="{{ url_for('recon.detail', sid=r.id) }}">Ver</a></td></tr>
+  {% else %}<tr><td colspan="9" class="muted">Sin ciclos capturados.</td></tr>{% endfor %}
+  </tbody></table></div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Historial{% endblock %}
+{% block body %}
+<h1>Historial de actividad</h1>
+<p class="muted">Últimos 300 cambios, con valores anteriores y nuevos (importes en centavos).</p>
+<div class="scroll"><table>
+  <thead><tr><th>Fecha y hora</th><th>Acción</th><th>Entidad</th><th>Anterior</th><th>Nuevo</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td>{{ r.ts }}</td><td>{{ r.action }}</td><td>{{ r.entity }}{% if r.entity_id %} #{{ r.entity_id }}{% endif %}</td>
+    <td class="json">{{ r.old_json or '' }}</td><td class="json">{{ r.new_json or '' }}</td></tr>
+  {% else %}<tr><td colspan="5" class="muted">Sin actividad.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

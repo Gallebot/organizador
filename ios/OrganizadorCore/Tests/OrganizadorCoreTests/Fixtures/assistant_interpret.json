@@ -1,0 +1,25 @@
+{
+  "actions": [
+    {
+      "amount_c": 600000,
+      "card_alias": "Tarjeta de ejemplo",
+      "card_id": 1,
+      "category": null,
+      "date": "2026-10-12",
+      "description": "Almacén Sol de Tinta",
+      "installment_c": 100000,
+      "installments": 6,
+      "missing": [],
+      "payment_type": null,
+      "ready": true,
+      "status": "activo",
+      "summary": "MSI · $6,000.00 en 6 cuotas de $1,000.00 · Tarjeta de ejemplo · Almacén Sol de Tinta · hoy",
+      "type": "msi"
+    }
+  ],
+  "draft_id": 1,
+  "kind": "acciones",
+  "message": "Voy a registrar una compra a 6 MSI de $6,000.00 ($1,000.00 al mes) en Almacén Sol de Tinta con Tarjeta de ejemplo, hoy. ¿Lo guardo?",
+  "missing_card": false,
+  "ready": true
+}

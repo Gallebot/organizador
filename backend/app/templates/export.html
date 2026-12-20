@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}Exportar{% endblock %}
+{% block body %}
+<h1>Exportar a CSV</h1>
+<p class="muted">Archivos UTF-8 con importes en MXN (punto decimal, sin símbolo) y fechas AAAA-MM-DD. Contienen datos financieros: guárdelos con cuidado.</p>
+<ul class="list">{% for n in names %}<li><a class="btn" href="{{ url_for('dashboard.export_csv', name=n) }}">{{ n }}.csv</a></li>{% endfor %}</ul>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Editar' if r.id else 'Nuevo' }} recurrente{% endblock %}
+{% block body %}
+<h1>{{ 'Editar' if r.id else 'Nuevo' }} gasto recurrente</h1>
+<form method="post" class="card form">
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  <div class="cols">
+    <label>Concepto <input name="description" value="{{ r.description or '' }}" required maxlength="120"></label>
+    <label>Importe estimado, MXN <input name="amount" inputmode="decimal" value="{{ r.amount if r.amount is defined else (plain(r.amount_c) if r.amount_c is not none else '') }}" required></label>
+    <label>Día de cobro <input type="number" name="day" min="1" max="31" value="{{ r.day or '' }}" required></label>
+    <label>Tarjeta habitual <select name="card_id"><option value="">Sin definir</option>
+      {% for c in cards %}<option value="{{ c.id }}" {{ 'selected' if r.card_id == c.id }}>{{ c.alias }}</option>{% endfor %}</select></label>
+    <label>Categoría <input name="category" value="{{ r.category or '' }}" maxlength="60"></label>
+    <label>Estado <select name="active"><option value="1" {{ 'selected' if r.active != 0 }}>activo</option><option value="0" {{ 'selected' if r.active == 0 }}>pausado</option></select></label>
+  </div>
+  <label>Notas <textarea name="notes" rows="2" maxlength="500">{{ r.notes or '' }}</textarea></label>
+  <div class="actions"><button class="btn primary">Guardar</button> <a class="btn" href="{{ url_for('money.recurring_index') }}">Cancelar</a></div>
+</form>
+{% if hist %}
+<h2>Cargos registrados</h2>
+<div class="scroll"><table><thead><tr><th>Fecha</th><th>Tarjeta</th><th>Estado</th><th class="r">Importe</th></tr></thead><tbody>
+{% for m in hist %}<tr><td>{{ m.date }}</td><td>{{ m.alias }}</td><td>{{ m.status }}</td><td class="r num">{{ fmt(m.amount_c) }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% endblock %}

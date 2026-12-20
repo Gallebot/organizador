@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import dot, post_btn with context %}
+{% block title %}Pagos{% endblock %}
+{% block body %}
+<div class="head"><h1>Pagos</h1><a class="btn primary" href="{{ url_for('money.payment_new') }}">Nuevo pago</a></div>
+<p class="muted">Los pagos programados no reducen el saldo comprometido hasta que se marcan como realizados.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Fecha</th><th>Tarjeta</th><th>Descripción</th><th>Tipo</th><th>Estado</th><th class="r">Importe</th><th></th></tr></thead>
+  <tbody>
+  {% for m in rows %}
+  <tr class="{{ 'cancelled' if m.status == 'cancelado' }}"><td>{{ m.date }}</td><td>{{ dot(m) }}{{ m.alias }}</td><td>{{ m.description }}{% if m.reference %} <span class="muted">· {{ m.reference }}</span>{% endif %}</td>
+    <td>{{ types.get(m.payment_type, m.payment_type) }}</td>
+    <td><span class="tag {{ m.status }}">{{ m.status }}</span></td><td class="r num">{{ fmt(m.amount_c) }}</td>
+    <td class="acts">{% if m.status == 'programado' %}{{ post_btn(url_for('money.payment_done', pid=m.id), 'Marcar realizado') }}{% endif %}
+      <a href="{{ url_for('money.payment_edit', pid=m.id) }}">Editar</a>
+      {{ post_btn(url_for('money.payment_delete', pid=m.id), 'Eliminar', 'danger', '¿Eliminar este pago? Los saldos se recalcularán.') }}</td></tr>
+  {% else %}<tr><td colspan="7" class="muted">Sin pagos.</td></tr>{% endfor %}
+  </tbody></table></div>
+{% endblock %}

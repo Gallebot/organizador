@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import dot, post_btn with context %}
+{% block title %}Conciliar{% endblock %}
+{% block body %}
+<div class="head"><h1>{{ dot(card) }}{{ card.alias }} · corte {{ st.cut_date }}</h1>
+  <div><a class="btn" href="{{ url_for('recon.edit', sid=st.id) }}">Editar ciclo</a>
+  {{ post_btn(url_for('recon.delete', sid=st.id), 'Eliminar ciclo', 'danger', '¿Eliminar este ciclo? Los movimientos se conservan.') }}</div></div>
+<p class="muted">Datos capturados el {{ st.captured_date }}. Fecha límite: {{ st.due_date or '—' }}.{% if st.notes %} {{ st.notes }}{% endif %}</p>
+
+<section class="kpis">
+  <div class="kpi"><span>Saldo al corte (estado de cuenta)</span><b>{{ fmt(st.balance_c) }}</b></div>
+  <div class="kpi"><span>Saldo calculado al {{ st.cut_date }}</span><b>{{ fmt(comp.calculated) }}</b><small>gastos confirmados − pagos realizados + ajustes, hasta esa fecha; sin MSI aún no facturado</small></div>
+  <div class="kpi"><span>Diferencia</span><b class="{{ 'bad' if comp.diff }}">{{ fmt(comp.diff, sign=True) if comp.diff is not none else 'No disponible' }}</b>
+    <small>{% if comp.diff == 0 %}Coincide.{% elif comp.diff is not none %}Estado − calculado.{% endif %}</small></div>
+  <div class="kpi"><span>Pago para no generar intereses</span><b>{{ fmt(st.pay_no_interest_c) }}</b>{% if st.min_payment_c is not none %}<small>Mínimo {{ fmt(st.min_payment_c) }}</small>{% endif %}</div>
+</section>
+
+{% if comp.diff %}
+<section class="card"><h2>Registrar ajuste de conciliación</h2>
+  <p>Revise la diferencia y los componentes de abajo. Puede <a href="{{ url_for('money.expense_new', tarjeta=card.id) }}">corregir los movimientos de origen</a> o registrar un ajuste. El ajuste queda en el historial junto con el saldo calculado original.</p>
+  <form method="post" action="{{ url_for('recon.adjust', sid=st.id) }}" class="form"><input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <div class="cols">
+      <label>Descripción <input name="description" value="Ajuste de conciliación corte {{ st.cut_date }}" required maxlength="120"></label>
+      <label>Importe, MXN <input name="amount" inputmode="decimal" value="{{ plain(comp.diff) }}" required></label>
+      <label>Fecha <input type="date" name="date" value="{{ st.cut_date }}" required></label>
+    </div>
+    <p class="muted">Tras el ajuste, el saldo calculado será {{ fmt(comp.calculated + comp.diff) }} si se acepta el importe propuesto.</p>
+    <button class="btn primary">Registrar ajuste</button>
+  </form></section>
+{% endif %}
+
+{% if adjustments %}<section class="card"><h2>Ajustes de este ciclo</h2><ul class="list">
+  {% for a in adjustments %}<li>{{ a.date }} · {{ a.description }} · {{ fmt(a.amount_c, sign=True) }} <a href="{{ url_for('money.expense_edit', mid=a.id) }}">editar</a></li>{% endfor %}</ul></section>{% endif %}
+
+<section class="card"><h2>Componentes conocidos hasta el corte</h2>
+  <div class="scroll"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Descripción</th><th class="r">Efecto en saldo</th></tr></thead><tbody>
+  {% for m in movs %}<tr><td>{{ m.date }}</td><td>{{ m.kind }}</td><td>{{ m.description }}</td><td class="r num">{{ fmt(-m.amount_c if m.kind == 'pago' else m.amount_c) }}</td></tr>
+  {% else %}<tr><td colspan="4" class="muted">Sin movimientos registrados hasta esa fecha.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

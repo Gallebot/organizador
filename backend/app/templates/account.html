@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Cuenta{% endblock %}
+{% block body %}
+<h1>Cuenta</h1>
+<section class="card narrow">
+  {% if config.DEMO_MODE %}
+  <p>Cambiar la contraseña o borrar la cuenta está desactivado en la demo.</p>
+  {% else %}
+  <h2>Cambiar contraseña</h2>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <label>Contraseña actual <input type="password" name="current" autocomplete="current-password" required></label>
+    <label>Nueva contraseña (mínimo 10 caracteres) <input type="password" name="new" autocomplete="new-password" required minlength="10"></label>
+    <label>Repetir nueva contraseña <input type="password" name="again" autocomplete="new-password" required></label>
+    <button class="btn primary">Guardar</button>
+  </form>
+  <p class="muted">Si olvida la contraseña, restablézcala en el servidor con <code>python manage.py set-password</code>.</p>
+  {% endif %}
+</section>
+{% endblock %}

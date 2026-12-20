@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import post_btn with context %}
+{% block title %}{{ 'Editar' if item.id else 'Agregar' }} gasto · {{ project.name }}{% endblock %}
+{% block body %}
+<h1>{{ 'Editar' if item.id else 'Agregar' }} gasto</h1>
+<p class="muted">{{ project.name }} · Los pagos con tarjeta también aparecen en Gastos.{% if linked %} El pago con {{ linked.card_alias }} usa el cargo que ya tenías en Gastos (no se crea otro).{% endif %}</p>
+<form method="post" enctype="multipart/form-data" class="card form">
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  {% if duplicates %}<div class="flash warn" role="alert"><p><strong>Posible duplicado.</strong> Ya tienes en Gastos un cargo igual a uno de estos pagos. ¿Es el mismo?</p>
+    {% for c in duplicates %}<label class="row"><input type="radio" name="dup_choice" value="use:{{ c.id }}" {{ 'checked' if loop.first }}>Sí, usar el cargo de {{ fmt(c.amount_c) }} en {{ c.card_alias }} del {{ c.date }} («{{ c.description }}»)</label>{% endfor %}
+    <label class="row"><input type="radio" name="dup_choice" value="create">No, es otra compra: crear un cargo nuevo</label>
+    <p class="muted">Vuelve a pulsar «Guardar gasto» para continuar.</p></div>{% endif %}
+  <div class="cols">
+    <label>Descripción <input name="description" value="{{ item.description or '' }}" maxlength="120" required></label>
+    <label>Fecha <input type="date" name="date" value="{{ item.date or project.start_date or today.isoformat() }}" required></label>
+    <label>Categoría (opcional) <input name="category" value="{{ item.category or '' }}" maxlength="60"></label>
+  </div>
+  <label>Notas <textarea name="notes" rows="2" maxlength="500">{{ item.notes or '' }}</textarea></label>
+  <fieldset><legend>Formas de pago</legend>
+    <p class="muted">Reparte el total entre las formas de pago que usaste. Deja vacías las filas que no necesites.</p>
+    {% for method, amount, movement in payment_rows %}<div class="cols"><input type="hidden" name="payment_movement" value="{{ movement or '' }}">
+      <label>Forma de pago {{ loop.index }} <select name="payment_method"><option value="">Sin pago</option>
+        <option value="efectivo" {{ 'selected' if method == 'efectivo' }}>Efectivo</option>
+        {% for c in cards %}<option value="c{{ c.id }}" {{ 'selected' if method == 'c' ~ c.id }}>{{ c.alias }}{{ ' (archivada)' if not c.active }}</option>{% endfor %}
+        {% for p in people %}<option value="p{{ p.id }}" {{ 'selected' if method == 'p' ~ p.id }}>Pagó {{ p.name }}</option>{% endfor %}
+      </select></label>
+      <label>Importe {{ loop.index }}, MXN <input name="payment_amount" inputmode="decimal" value="{{ amount }}"></label>
+    </div>{% endfor %}
+  </fieldset>
+  <fieldset><legend>Participantes del reparto</legend>
+    <p class="muted">El total se divide en partes iguales entre quienes marques.</p>
+    <label class="row"><input type="checkbox" name="split" value="0" {{ 'checked' if '0' in selected }}>Tú</label>
+    {% for p in people %}<label class="row"><input type="checkbox" name="split" value="{{ p.id }}" {{ 'checked' if p.id|string in selected }}>{{ p.name }}</label>{% endfor %}
+  </fieldset>
+  {% if not config.DEMO_MODE %}<label>Foto del ticket (opcional, máximo 10 MB) <input type="file" name="receipt" accept="image/*"></label>{% endif %}
+  {% if item.receipt %}<p><a href="{{ url_for('projects.ticket', pid=project.id, iid=item.id) }}" target="_blank" rel="noopener">Ver ticket actual</a>. Si subes otra foto, se reemplaza.</p>{% endif %}
+  <div class="actions"><button class="btn primary">Guardar gasto</button><a class="btn" href="{{ url_for('projects.detail', pid=project.id) }}">Cancelar</a></div>
+</form>
+{% if item.receipt %}{{ post_btn(url_for('projects.ticket_delete', pid=project.id, iid=item.id), 'Eliminar ticket', 'danger', '¿Eliminar la foto del ticket?') }}{% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import dot, post_btn with context %}
+{% block title %}Planes MSI{% endblock %}
+{% macro row(p) %}
+  <tr class="{{ 'cancelled' if p.state == 'cancelado' }}"><td>{{ dot(p) }}{{ p.alias }}</td><td>{{ p.description }}{% if p.state != 'activo' %} <span class="tag">{{ p.state }}</span>{% endif %}</td><td>{{ p.purchase_date }}</td>
+    <td class="r num">{{ fmt(p.total_c) }}</td><td class="r num">{{ fmt(p.installment_c) }}</td><td>{{ p.applied }} de {{ p.n_installments }}</td>
+    <td class="r num">{{ fmt(p.paid_c) }}</td><td class="r num">{{ fmt(p.pending_c) }}</td><td>{{ p.end_date[:7] }}</td>
+    <td class="acts">{% if p.state == 'activo' %}{{ post_btn(url_for('money.msi_advance', pid=p.id), '+1 cuota aplicada') }}{% endif %}
+      <a href="{{ url_for('money.msi_edit', pid=p.id) }}">Editar</a>
+      {{ post_btn(url_for('money.msi_delete', pid=p.id), 'Eliminar', 'danger', '¿Eliminar este plan?') }}</td></tr>
+{% endmacro %}
+{% block body %}
+{% set head %}<thead><tr><th>Tarjeta</th><th>Plan</th><th>Compra</th><th class="r">Total</th><th class="r">Cuota</th><th>Cuotas</th><th class="r">Pagado</th><th class="r">Pendiente</th><th>Última cuota</th><th></th></tr></thead>{% endset %}
+<div class="head"><h1>Planes a meses sin intereses</h1><a class="btn primary" href="{{ url_for('money.msi_new') }}">Nuevo plan</a></div>
+<p class="muted">El plan se registra una sola vez (no como gasto). "Pendiente" es lo aún no cargado a un estado de cuenta; las cuotas ya aplicadas viven en el saldo corriente de la tarjeta.</p>
+<div class="card"><p><strong>Cuotas de este ciclo: {{ fmt(active|sum(attribute='cycle_charge_c')) }}</strong> · Pendiente total: {{ fmt(active|sum(attribute='pending_c')) }}</p></div>
+<h2>Activos</h2>
+<div class="scroll"><table>{{ head }}<tbody>
+  {% for p in active %}{{ row(p) }}{% else %}<tr><td colspan="10" class="muted">Sin planes MSI activos.</td></tr>{% endfor %}
+</tbody></table></div>
+<h2>Histórico</h2>
+<p class="muted">Planes terminados (todas las cuotas aplicadas) y cancelados.</p>
+<div class="scroll"><table>{{ head }}<tbody>
+  {% for p in done %}{{ row(p) }}{% else %}<tr><td colspan="10" class="muted">Aún no hay planes terminados.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

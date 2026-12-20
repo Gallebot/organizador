@@ -1,0 +1,22 @@
+# Uso (en el servidor, dentro de esta carpeta):  docker compose up -d --build
+# ORGANIZADOR_BIND (archivo .env junto a este): IP en la que se publica el puerto.
+#   - IP de Tailscale del servidor (tailscale ip -4): accesible sólo desde la tailnet, cifrado por WireGuard.
+#   - 127.0.0.1: sólo local (usar con `tailscale serve` para HTTPS).
+services:
+  organizador:
+    build: ..
+    image: organizador:latest
+    container_name: organizador
+    restart: unless-stopped
+    user: "1000:1000"
+    environment:
+      ORGANIZADOR_MAX_PDF_MB: "15"
+      ORGANIZADOR_COOKIE_SECURE: "${ORGANIZADOR_COOKIE_SECURE:-0}"
+    volumes:
+      - ${ORGANIZADOR_DATA:-/srv/organizador/data}:/data
+    ports:
+      - "${ORGANIZADOR_BIND:-127.0.0.1}:8410:8410"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

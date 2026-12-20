@@ -1,0 +1,70 @@
+// !$*UTF8*$!
+{
+  archiveVersion = 1;
+  classes = {};
+  objectVersion = 56;
+  objects = {
+/* Begin PBXBuildFile section */
+    AA1234567890ABCDEF000002 /* SyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1234567890ABCDEF000004 /* SyncEngine.swift */; };
+    AA1234567890ABCDEF000001 /* LocalProjection.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1234567890ABCDEF000003 /* LocalProjection.swift */; };
+    A1B2C3D4E5F6A7B8C9D0E1F2 /* Outbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A6F7E8D9C0B1A2 /* Outbox.swift */; };
+    29B59313BF66959DFDC0DBAD /* OrganizadorApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 662B63D29D820E06534540B8 /* OrganizadorApp.swift */; };
+    E4D5B0A733D8FEE71B4CB0F3 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 479A15F037991125465E8568 /* AppState.swift */; };
+    B13A3017839CA6495586188F /* RecordsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC761534C0B735098F307C4D /* RecordsView.swift */; };
+    466E20DABD96018E7EC2F72B /* AssistantView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05EA64F963C0C79063F0B7E9 /* AssistantView.swift */; };
+    97E8F872C927A073391718FD /* Intents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 385F0305947E5BBF2728E416 /* Intents.swift */; };
+    C754710EDF6C9085D5267791 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 286806C63D0D77B42D2B5790 /* Models.swift */; };
+    4A48C10F96415EDAF207E289 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14196333AFEC67DB2ABF895B /* APIClient.swift */; };
+    AA400DFD4219F700A8EA7668 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1BD7A96DD9BC8188E6182AD6 /* Assets.xcassets */; };
+    4A4E3B818CC0D8F78C7D8454 /* ProjectsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 261A3A4C99E2652D1AD1791C /* ProjectsView.swift */; };
+/* End PBXBuildFile section */
+/* Begin PBXFileReference section */
+    AA1234567890ABCDEF000004 /* SyncEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncEngine.swift; sourceTree = "<group>"; };
+    AA1234567890ABCDEF000003 /* LocalProjection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalProjection.swift; sourceTree = "<group>"; };
+    F1E2D3C4B5A6F7E8D9C0B1A2 /* Outbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Outbox.swift; sourceTree = "<group>"; };
+    662B63D29D820E06534540B8 /* OrganizadorApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrganizadorApp.swift; sourceTree = "<group>"; };
+    479A15F037991125465E8568 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+    DC761534C0B735098F307C4D /* RecordsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordsView.swift; sourceTree = "<group>"; };
+    05EA64F963C0C79063F0B7E9 /* AssistantView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssistantView.swift; sourceTree = "<group>"; };
+    385F0305947E5BBF2728E416 /* Intents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Intents.swift; sourceTree = "<group>"; };
+    286806C63D0D77B42D2B5790 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+    14196333AFEC67DB2ABF895B /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
+    1BD7A96DD9BC8188E6182AD6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+    8BCD5BC4CDFDF0918087C782 /* Organizador.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Organizador.app; sourceTree = BUILT_PRODUCTS_DIR; };
+    261A3A4C99E2652D1AD1791C /* ProjectsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectsView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+/* Begin PBXFrameworksBuildPhase section */
+    69BE8A4D8E4D9DA4E7DB3928 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+/* Begin PBXGroup section */
+    E50290A24C49A459B43487C5 /* Main */ = {isa = PBXGroup; children = (69F8D45498D7E20DA99BB780 /* Organizador */, 82C062CB28C8FF6C54323B56 /* OrganizadorCore */, F82C405233B0537C3EF35AFC /* Resources */, 328EC33DF3954DC9B83FA285 /* Products */); sourceTree = "<group>"; };
+    69F8D45498D7E20DA99BB780 /* Organizador */ = {isa = PBXGroup; children = (662B63D29D820E06534540B8 /* OrganizadorApp.swift */, 479A15F037991125465E8568 /* AppState.swift */, DC761534C0B735098F307C4D /* RecordsView.swift */, 261A3A4C99E2652D1AD1791C /* ProjectsView.swift */, 05EA64F963C0C79063F0B7E9 /* AssistantView.swift */, 385F0305947E5BBF2728E416 /* Intents.swift */); path = Organizador; sourceTree = "<group>"; };
+    82C062CB28C8FF6C54323B56 /* OrganizadorCore */ = {isa = PBXGroup; children = (AA1234567890ABCDEF000004 /* SyncEngine.swift */, AA1234567890ABCDEF000003 /* LocalProjection.swift */, 286806C63D0D77B42D2B5790 /* Models.swift */, 14196333AFEC67DB2ABF895B /* APIClient.swift */, F1E2D3C4B5A6F7E8D9C0B1A2 /* Outbox.swift */); path = OrganizadorCore/Sources/OrganizadorCore; sourceTree = "<group>"; };
+    F82C405233B0537C3EF35AFC /* Resources */ = {isa = PBXGroup; children = (1BD7A96DD9BC8188E6182AD6 /* Assets.xcassets */); path = Organizador; sourceTree = "<group>"; };
+    328EC33DF3954DC9B83FA285 /* Products */ = {isa = PBXGroup; children = (8BCD5BC4CDFDF0918087C782 /* Organizador.app */); name = Products; sourceTree = "<group>"; };
+/* End PBXGroup section */
+/* Begin PBXNativeTarget section */
+    C13732C8E715C9BEE4FA51C9 /* Organizador */ = {isa = PBXNativeTarget; buildConfigurationList = F497FD0CF9CA1625C4A860DE /* Build configuration list for Organizador */; buildPhases = (4E57AE888889001C06A4F7E8 /* Sources */, 69BE8A4D8E4D9DA4E7DB3928 /* Frameworks */, D6C9E8A172005E68A1DD674F /* Resources */); buildRules = (); dependencies = (); name = Organizador; productName = Organizador; productReference = 8BCD5BC4CDFDF0918087C782 /* Organizador.app */; productType = "com.apple.product-type.application"; };
+/* End PBXNativeTarget section */
+/* Begin PBXProject section */
+    98F54143AB4E86B28C3AFEE0 /* Project object */ = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 2700; TargetAttributes = {C13732C8E715C9BEE4FA51C9 = {CreatedOnToolsVersion = 27.0; }; }; }; buildConfigurationList = 49EA05A46B1A86EA7E413B43 /* Build configuration list for project */; compatibilityVersion = "Xcode 14.0"; developmentRegion = es; hasScannedForEncodings = 0; knownRegions = (es, en, Base); mainGroup = E50290A24C49A459B43487C5 /* Main */; productRefGroup = 328EC33DF3954DC9B83FA285 /* Products */; projectDirPath = ""; projectRoot = ""; targets = (C13732C8E715C9BEE4FA51C9 /* Organizador */); };
+/* End PBXProject section */
+/* Begin PBXResourcesBuildPhase section */
+    D6C9E8A172005E68A1DD674F /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (AA400DFD4219F700A8EA7668 /* Assets.xcassets in Resources */); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+/* Begin PBXSourcesBuildPhase section */
+    4E57AE888889001C06A4F7E8 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (AA1234567890ABCDEF000002 /* SyncEngine.swift in Sources */, AA1234567890ABCDEF000001 /* LocalProjection.swift in Sources */, 29B59313BF66959DFDC0DBAD /* OrganizadorApp.swift in Sources */, E4D5B0A733D8FEE71B4CB0F3 /* AppState.swift in Sources */, B13A3017839CA6495586188F /* RecordsView.swift in Sources */, 4A4E3B818CC0D8F78C7D8454 /* ProjectsView.swift in Sources */, 466E20DABD96018E7EC2F72B /* AssistantView.swift in Sources */, 97E8F872C927A073391718FD /* Intents.swift in Sources */, C754710EDF6C9085D5267791 /* Models.swift in Sources */, 4A48C10F96415EDAF207E289 /* APIClient.swift in Sources */, A1B2C3D4E5F6A7B8C9D0E1F2 /* Outbox.swift in Sources */); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+/* Begin XCBuildConfiguration section */
+    89E1FD6268CC0F221A2BE178 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1; DEBUG_INFORMATION_FORMAT = dwarf; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; GCC_PREPROCESSOR_DEFINITIONS = ("DEBUG=1", "$(inherited)");}; name = Debug; };
+    E6DE6C99132752C914FEF632 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; SWIFT_OPTIMIZATION_LEVEL = "-O";}; name = Release; };
+    7082CC0B6FC1282FCEABD07A /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; DEVELOPMENT_TEAM = ""; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = Organizador; INFOPLIST_KEY_UILaunchScreen_Generation = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = com.gallebot.organizador; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1; SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG"; INFOPLIST_FILE = Organizador/Info-Debug.plist;}; name = Debug; };
+    639A7CA24D39909E713B47F7 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; DEVELOPMENT_TEAM = ""; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = Organizador; INFOPLIST_KEY_UILaunchScreen_Generation = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = com.gallebot.organizador; PRODUCT_NAME = "$(TARGET_NAME)"; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1; INFOPLIST_FILE = Organizador/Info.plist;}; name = Release; };
+/* End XCBuildConfiguration section */
+/* Begin XCConfigurationList section */
+    49EA05A46B1A86EA7E413B43 /* Build configuration list for project */ = {isa = XCConfigurationList; buildConfigurations = (89E1FD6268CC0F221A2BE178 /* Debug */, E6DE6C99132752C914FEF632 /* Release */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+    F497FD0CF9CA1625C4A860DE /* Build configuration list for Organizador */ = {isa = XCConfigurationList; buildConfigurations = (7082CC0B6FC1282FCEABD07A /* Debug */, 639A7CA24D39909E713B47F7 /* Release */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+  };
+  rootObject = 98F54143AB4E86B28C3AFEE0 /* Project object */;
+}

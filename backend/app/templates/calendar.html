@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import dot with context %}
+{% block title %}Calendario{% endblock %}
+{% block body %}
+<div class="head"><h1>Calendario</h1><a class="btn primary" href="{{ url_for('dashboard.event_new') }}">Nueva fecha</a></div>
+<div class="monthnav"><a class="btn small" href="{{ url_for('dashboard.calendar_view', mes=prev) }}">‹</a>
+  <strong>{{ month_name|capitalize }} {{ year }}</strong>
+  <a class="btn small" href="{{ url_for('dashboard.calendar_view', mes=next) }}">›</a>
+  <a class="btn small" href="{{ url_for('dashboard.calendar_view') }}">Hoy</a></div>
+<div class="legend"><span class="tag corte">Corte</span> <span class="tag limite">Fecha límite</span> <span class="tag pago">Pago programado</span> <span class="tag evento">Fecha personalizada</span></div>
+<div class="cal">
+  {% for d in ('Lun','Mar','Mié','Jue','Vie','Sáb','Dom') %}<div class="dow">{{ d }}</div>{% endfor %}
+  {% for week in weeks %}{% for day in week %}
+  <div class="day {{ 'out' if day.month != month }} {{ 'today' if day == today }}"><span class="dn">{{ day.day }}</span>
+    {% for e in by_day.get(day, []) %}<div class="ev {{ e.type }}" title="{{ e.title }}">{% if e.card %}<i class="dot" style="background:{{ e.card.color }}"></i>{% endif %}{% if e.url %}<a href="{{ e.url }}">{{ e.title }}</a>{% else %}{{ e.title }}{% endif %}{% if e.amount %} <small>{{ fmt(e.amount) }}</small>{% endif %}</div>{% endfor %}
+  </div>{% endfor %}{% endfor %}
+</div>
+
+<section class="card"><h2>Próximos eventos (45 días)</h2>
+  <ul class="list">{% for e in upcoming %}
+    <li><span class="tag {{ e.type }}">{{ {'corte':'Corte','limite':'Límite','pago':'Pago','evento':'Fecha'}[e.type] }}</span> <strong>{{ e.date.strftime('%d/%m/%Y') }}</strong> {{ e.title }}{% if e.amount %} · {{ fmt(e.amount) }}{% endif %}{% if e.type == 'evento' %} <a href="{{ e.url }}">editar</a>{% endif %}</li>
+  {% else %}<li class="muted">Sin eventos próximos.</li>{% endfor %}</ul></section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Editar' if plan and plan.id else 'Nuevo' }} plan MSI{% endblock %}
+{% block body %}
+<h1>{{ 'Editar' if plan and plan.id else 'Nuevo' }} plan MSI</h1>
+{% set p = plan or {} %}
+<form method="post" class="card form">
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  <div class="cols">
+    <label>Tarjeta <select name="card_id" required><option value="">Seleccione…</option>
+      {% for c in cards %}<option value="{{ c.id }}" {{ 'selected' if p.card_id == c.id }}>{{ c.alias }}</option>{% endfor %}</select></label>
+    <label>Descripción <input name="description" value="{{ p.description or '' }}" required maxlength="120"></label>
+    <label>Importe total, MXN <input name="total" inputmode="decimal" value="{{ p.total if p.total is defined else (plain(p.total_c) if p.total_c is not none else '') }}" required></label>
+    <label>Cantidad de cuotas <input type="number" name="n_installments" min="2" max="60" value="{{ p.n_installments or '' }}" required></label>
+    <label>Cuota, MXN (vacío = total ÷ cuotas)
+      <input name="installment" inputmode="decimal" value="{{ p.installment if p.installment is defined else (plain(p.installment_c) if p.installment_c is not none else '') }}"></label>
+    <label>Fecha de compra <input type="date" name="purchase_date" value="{{ p.purchase_date or today.isoformat() }}" required></label>
+    <label>Primera fecha de cargo (opcional) <input type="date" name="first_charge_date" value="{{ p.first_charge_date or '' }}"></label>
+    <label>Cuotas ya aplicadas a estados de cuenta <input type="number" name="applied" min="0" max="60" value="{{ p.applied if p.applied is not none else 0 }}"></label>
+    <label>Estado <select name="status"><option {{ 'selected' if p.status != 'cancelado' }}>activo</option><option {{ 'selected' if p.status == 'cancelado' }}>cancelado</option></select></label>
+  </div>
+  <label>Notas <textarea name="notes" rows="2" maxlength="500">{{ p.notes or '' }}</textarea></label>
+  <div class="actions"><button class="btn primary">Guardar</button> <a class="btn" href="{{ url_for('money.msi') }}">Cancelar</a></div>
+</form>
+{% endblock %}

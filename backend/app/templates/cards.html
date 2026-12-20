@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import dot, util_bar with context %}
+{% block title %}Tarjetas{% endblock %}
+{% block body %}
+<div class="head"><h1>Tarjetas</h1>
+  <div><a class="btn" href="{{ url_for('cards.index', todas=(0 if show_all else 1)) }}">{{ 'Sólo activas' if show_all else 'Incluir archivadas' }}</a>
+  <a class="btn primary" href="{{ url_for('cards.new') }}">Nueva tarjeta</a></div></div>
+<div class="scroll"><table>
+  <thead><tr><th>Tarjeta</th><th>Emisor</th><th class="r">Límite</th><th>Corte</th><th>Límite de pago</th><th>Próx. corte</th><th>Próx. límite</th><th class="r">Comprometido</th><th>Utilización</th></tr></thead>
+  <tbody>
+  {% for r in rows %}{% set c = r.card %}
+  <tr class="{{ 'archived' if not c.active }}">
+    <td>{{ dot(c) }}<a href="{{ url_for('cards.detail', cid=c.id) }}">{{ c.alias }}</a>{% if c.last4 %} <span class="muted">···{{ c.last4 }}</span>{% endif %}{% if not c.active %} <span class="tag">archivada</span>{% endif %}</td>
+    <td>{{ c.issuer }}</td>
+    <td class="r num">{{ fmt(c.credit_limit_c) if c.credit_limit_c is not none else 'Sin límite' }}</td>
+    <td>{{ 'Último día' if c.cut_rule == 'last' else 'Día ' ~ c.cut_day }}</td>
+    <td>{{ 'Día ' ~ c.due_value if c.due_rule == 'day' else c.due_value ~ ' días tras corte' }}</td>
+    <td>{{ r.next_cut.strftime('%d/%m/%Y') if r.next_cut else '—' }}</td>
+    <td>{{ r.next_due.strftime('%d/%m/%Y') if r.next_due else '—' }}</td>
+    <td class="r num">{{ fmt(r.committed) }}</td>
+    <td>{{ util_bar(r.util) }}</td>
+  </tr>
+  {% else %}<tr><td colspan="9" class="muted">Aún no hay tarjetas.</td></tr>{% endfor %}
+  </tbody></table></div>
+{% endblock %}

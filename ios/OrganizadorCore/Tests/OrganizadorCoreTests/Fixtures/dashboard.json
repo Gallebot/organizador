@@ -1,0 +1,51 @@
+{
+  "as_of": "2026-10-12",
+  "cards": [
+    {
+      "active": true,
+      "alias": "Tarjeta de ejemplo",
+      "benefits": null,
+      "color": "#0F766E",
+      "credit_limit_c": 100000,
+      "currency": "MXN",
+      "cut_day": 15,
+      "cut_rule": "day",
+      "due_rule": "day",
+      "due_value": 28,
+      "id": 1,
+      "issuer": "Banco de prueba",
+      "last4": null,
+      "network": null,
+      "next_cut": "2026-10-15",
+      "next_due": "2026-10-28",
+      "notes": null,
+      "revision": 1,
+      "summary": {
+        "available_c": 87450,
+        "committed_c": 12550,
+        "msi_pending_c": 0,
+        "regular_c": 12550,
+        "scheduled_c": 0,
+        "utilization_percent": 12.55
+      }
+    }
+  ],
+  "totals": {
+    "available_c": 87450,
+    "cards_without_limit": 0,
+    "committed_c": 12550,
+    "committed_without_limit_c": 0,
+    "credit_limit_c": 100000,
+    "msi_pending_c": 0,
+    "scheduled_payments_c": 0,
+    "utilization_percent": 12.55
+  },
+  "upcoming": [
+    {
+      "amount_c": null,
+      "date": "2026-10-28",
+      "title": "Fecha límite Tarjeta de ejemplo",
+      "type": "limite"
+    }
+  ]
+}

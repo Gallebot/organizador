@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import dot, post_btn with context %}
+{% block title %}Asistente{% endblock %}
+{% block body %}
+<h1>Asistente</h1>
+<p class="muted">Registre gastos, pagos y compras a MSI escribiendo como hablaría, o pida ayuda para decidir con qué tarjeta pagar. Nada se guarda sin su confirmación.</p>
+
+<section class="card" id="registrar">
+  <h2>Registrar con lenguaje natural</h2>
+  {% if simulated %}<p class="muted">Asistente simulado con reglas locales. Pruebe «{{ demo_example }}».</p>{% endif %}
+  {% if not enabled %}
+  <p class="muted">Requiere habilitar Gemini más abajo (mismo consentimiento que las recomendaciones).</p>
+  {% else %}
+  <form method="post" action="{{ url_for('ai.register') }}" class="form"><input type="hidden" name="csrf" value="{{ csrf_token }}">
+    {% if draft %}<input type="hidden" name="previous" value="{{ draft.draft_id }}">{% endif %}
+    <label>{{ 'Corregir o completar el borrador' if draft else 'Petición' }}
+      <textarea name="text" rows="2" maxlength="500" required placeholder="{{ 'Ej.: no, fue con la Bruma Azul' if draft else demo_example if config.DEMO_MODE else 'Ej.: agrega al viaje a Puerto Lucero 355 de hospedaje, 255 con la Faro Cobre y 100 en efectivo' }}"></textarea></label>
+    <button class="btn primary">{{ 'Corregir' if draft else 'Interpretar' }}</button>
+  </form>
+  {% if not config.DEMO_MODE %}
+  <form method="post" action="{{ url_for('ai.statement') }}" enctype="multipart/form-data" class="inline-form"><input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <label>Leer estado de cuenta (PDF o foto) <input type="file" name="file" accept="application/pdf,.pdf,image/*" required></label>
+    <label>Tarjeta (opcional) <select name="card_id"><option value="">Que la detecte</option>{% for c in cards %}<option value="{{ c.id }}">{{ c.alias }}</option>{% endfor %}</select></label>
+    <button class="btn">Leer</button></form>
+  <p class="muted">Del PDF se envía a Gemini sólo el texto, sin secuencias tipo número de tarjeta. Una foto o un PDF escaneado se envía completo. Antes de guardar verá el resumen; los movimientos dudosos quedan para revisión en Estados PDF.</p>
+  {% endif %}
+  {% if draft %}
+  <div class="rec activa">
+    <p class="muted">Pidió: «{{ draft.text }}»</p>
+    <p><strong>{{ draft.message }}</strong></p>
+    <ul>{% for a in draft.actions %}<li>{{ a.summary }}{% if a.missing %} <span class="tag">falta: {{ a.missing|join(', ') }}</span>{% endif %}</li>{% endfor %}</ul>
+    {% if draft.ready or draft.missing_card %}
+    <form method="post" action="{{ url_for('ai.draft_confirm', did=draft.draft_id) }}" class="inline-form"><input type="hidden" name="csrf" value="{{ csrf_token }}">
+      {% if draft.missing_card %}<label>Tarjeta <select name="card_id" required><option value="">Elija…</option>{% for c in cards %}<option value="{{ c.id }}">{{ c.alias }}</option>{% endfor %}</select></label>{% endif %}
+      <button class="btn primary">Guardar</button></form>
+    {% endif %}
+    <form method="post" action="{{ url_for('ai.draft_discard', did=draft.draft_id) }}" class="inline-form"><input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <button class="btn small">Descartar</button></form>
+  </div>
+  {% endif %}
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Cálculo local (sin IA)</h2>
+  <form method="get" class="inline-form">
+    <label>Monto de la compra, MXN <input name="monto" inputmode="decimal" value="{{ monto }}" required></label>
+    <label>Descripción (opcional) <input name="desc" value="{{ desc }}" maxlength="120"></label>
+    <button class="btn primary">Calcular</button>
+  </form>
+  {% if ranking is not none %}
+  <p class="muted">Regla: entre las tarjetas donde cabe la compra, primero la de menor utilización posterior y luego la de más días hasta su fecha límite. Es un cálculo determinista con sus datos registrados.</p>
+  <div class="scroll"><table><thead><tr><th>#</th><th>Tarjeta</th><th>¿Cabe?</th><th class="r">Disponible</th><th class="r">Utilización tras la compra</th><th>Próxima fecha límite</th><th>Beneficios capturados</th></tr></thead><tbody>
+  {% for r in ranking %}<tr class="{{ 'cancelled' if not r.fits }}"><td>{{ loop.index }}</td><td>{{ dot(r) }}{{ r.alias }}{% if loop.first and r.fits %} <span class="tag realizado">mejor según reglas locales</span>{% endif %}</td>
+    <td>{{ 'Sí' if r.fits else 'No' }}</td><td class="r num">{{ fmt(r.available) }}</td><td class="r num">{{ r.util_after }}%</td>
+    <td>{{ r.due.strftime('%d/%m/%Y') if r.due else '—' }}{% if r.days_to_due is not none %} ({{ r.days_to_due }} días){% endif %}</td><td>{{ r.benefits or '—' }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% if skipped %}<p class="muted">No evaluables por falta de límite: {{ skipped|join(', ') }}.</p>{% endif %}
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>{{ 'Recomendación simulada' if simulated else 'Recomendación con Gemini' }}</h2>
+  {% if not enabled %}
+  <p>Función desactivada. Al habilitarla, el servidor enviará a Gemini (Google) un <strong>resumen mínimo</strong> con cada consulta:</p>
+  <ul><li>Al registrar con lenguaje natural: su petición, la fecha, los alias de las tarjetas activas y las categorías que ya usa. La tarjeta se identifica en el servidor.</li>
+    <li>En recomendaciones: alias de cada tarjeta, límite, saldo comprometido, disponible, utilización, MSI pendiente, fechas de corte y límite, pago programado próximo, beneficios que usted capture, su meta de utilización y la compra o pregunta.</li>
+    <li>Proyectos: nombres de sus proyectos activos y de las personas que agregó a ellos.</li>
+    {% if not config.DEMO_MODE %}<li>Estados de cuenta, sólo cuando usted los sube al asistente: el texto del PDF (sin secuencias tipo número de tarjeta) o la foto completa.</li>{% endif %}
+    <li>Nunca se envía: números de tarjeta, últimos dígitos (salvo los visibles en una foto que usted suba), emisor, notas, contraseñas ni claves.</li></ul>
+  <form method="post" action="{{ url_for('ai.consent') }}"><input type="hidden" name="csrf" value="{{ csrf_token }}"><input type="hidden" name="action" value="enable">
+    <label class="row"><input type="checkbox" name="accept" value="1"> Entiendo y consiento el envío de estos datos al servicio Gemini configurado.</label>
+    <button class="btn primary" {{ 'disabled' if not has_key }}>Habilitar recomendaciones</button>
+    {% if not has_key %}<span class="muted"> Falta configurar la clave en el servidor (variable GEMINI_API_KEY o archivo data/gemini_api_key).</span>{% endif %}</form>
+  {% else %}
+  {% if simulated %}<p class="muted">Las recomendaciones se calculan con los datos ficticios de la demo.</p>
+  {% else %}<p class="muted">Habilitado desde {{ consent_at[:16] if consent_at else '—' }} · modelo <code>{{ model }}</code> · clave {{ 'configurada' if has_key else 'NO configurada' }}.</p>{% endif %}
+  <form method="post" action="{{ url_for('ai.ask') }}" class="form"><input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <div class="cols">
+      <label>Compra propuesta, MXN (opcional) <input name="monto" inputmode="decimal" value="{{ monto }}"></label>
+      <label>Descripción de la compra (opcional) <input name="desc" maxlength="120" value="{{ desc }}"></label>
+    </div>
+    <label>Pregunta (opcional si indica una compra) <textarea name="question" rows="2" maxlength="500" placeholder="Ej.: ¿Qué tarjeta me conviene para una compra a 6 MSI?"></textarea></label>
+    <p class="muted">No escriba números de tarjeta ni datos personales; se omiten automáticamente secuencias que parezcan números de tarjeta.</p>
+    <button class="btn primary">{{ 'Consultar' if simulated else 'Consultar a Gemini' }}</button>
+  </form>
+  {% if not simulated %}
+  <form method="post" action="{{ url_for('ai.consent') }}" class="inline-form"><input type="hidden" name="csrf" value="{{ csrf_token }}"><input type="hidden" name="action" value="revoke">
+    <button class="btn small danger" data-confirm="¿Revocar el consentimiento y desactivar las recomendaciones?">Revocar consentimiento</button></form>
+  {% endif %}
+  {% endif %}
+</section>
+
+<section class="card" id="recs"><h2>Sugerencias recientes</h2>
+  {% for r in recs %}
+  <div class="rec {{ r.status }}">
+    <p class="muted">{{ r.ts[:16] }} · {{ r.model }} · pregunta: {{ r.question }} {% if r.status == 'ignorada' %}<span class="tag">ignorada</span>{% endif %}</p>
+    {% if r.response %}
+      <div class="ai-answer"><span class="tag evento">Sugerencia de IA — no garantizada; no es un dato calculado ni del emisor</span>
+        <div class="pre">{{ r.response }}</div></div>
+    {% else %}<div class="flash error">{{ r.error }}</div>{% endif %}
+    <details><summary>{{ 'Datos usados en la simulación' if r.model == 'demo-simulado' else 'Datos enviados a Gemini' }}</summary><pre>{{ json.dumps(json.loads(r.context_json), ensure_ascii=False, indent=1) }}</pre></details>
+    {% if r.status == 'activa' %}{{ post_btn(url_for('ai.ignore', rid=r.id), 'Ignorar') }}{% endif %}
+  </div>
+  {% else %}<p class="muted">Aún no hay consultas.</p>{% endfor %}
+</section>
+{% endblock %}

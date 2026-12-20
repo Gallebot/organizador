@@ -1,0 +1,25 @@
+[Unit]
+Description=Organizador de tarjetas
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=organizador
+WorkingDirectory=/opt/organizador
+Environment=ORGANIZADOR_DATA_DIR=/var/lib/organizador
+# Detrás de nginx: sólo escucha en localhost y se publica en http://<servidor>/tarjetas/
+Environment=ORGANIZADOR_HOST=127.0.0.1
+Environment=ORGANIZADOR_PORT=8410
+Environment=ORGANIZADOR_BEHIND_PROXY=1
+Environment=ORGANIZADOR_URL_PREFIX=/tarjetas
+# Opcional: GEMINI_API_KEY=..., GEMINI_MODEL=... (archivo chmod 600 propiedad de root).
+EnvironmentFile=-/etc/organizador.env
+ExecStart=/opt/organizador/.venv/bin/python manage.py run
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/organizador
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,23 @@
+{% if project.id %}{% extends 'base.html' %}{% endif %}
+{% block title %}{% if project.id %}Editar proyecto{% endif %}{% endblock %}
+{% block body %}
+{% set p = project %}{% set creating = not project.id %}
+{% if not creating %}<h1>Editar proyecto</h1>{% endif %}
+<form method="post" action="{{ url_for('projects.new') if creating else url_for('projects.edit', pid=p.id) }}" class="card form">
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  <div class="cols">
+    <label>Nombre <input name="name" value="{{ p.name or '' }}" maxlength="120" required></label>
+    <label>Fecha de inicio (opcional) <input type="date" name="start_date" value="{{ p.start_date or '' }}"></label>
+    <label>Fecha final (opcional) <input type="date" name="end_date" value="{{ p.end_date or '' }}"></label>
+    <label>Presupuesto para tu parte, MXN (opcional) <input name="budget" inputmode="decimal" value="{{ p.budget if p.budget is defined else (plain(p.budget_c) if p.budget_c is defined and p.budget_c is not none else '') }}"></label>
+    {% if creating %}
+    <label>Personas separadas por coma (opcional) <input name="people" value="{{ p.people or '' }}" placeholder="Persona A, Persona B"></label>
+    {% else %}
+    <label>Estado <select name="status">{% for s in ('activo', 'cerrado') %}<option value="{{ s }}" {{ 'selected' if p.status == s }}>{{ s|capitalize }}</option>{% endfor %}</select></label>
+    {% endif %}
+  </div>
+  <label>Notas <textarea name="notes" rows="2" maxlength="500">{{ p.notes or '' }}</textarea></label>
+  <div class="actions"><button class="btn primary">{{ 'Crear proyecto' if creating else 'Guardar' }}</button>
+    {% if not creating %}<a class="btn" href="{{ url_for('projects.detail', pid=p.id) }}">Cancelar</a>{% endif %}</div>
+</form>
+{% endblock %}
